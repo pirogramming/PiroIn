@@ -6,6 +6,8 @@ import com.example.Piroin.project.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -14,16 +16,20 @@ public class UserService {
 
     // 로그인
     public User login(String name, String password) {
-        User user = userRepository.findByName(name)
-                .orElseThrow(() -> new InvalidLoginException("해당 사용자가 존재하지 않습니다."));
 
-        if (!user.getPassword().equals(password)) {
-            throw new InvalidLoginException("비밀번호가 일치하지 않습니다.");
+        List<User> users = userRepository.findAllByName(name);
+
+        List<User> matchedUsers = users.stream()
+                .filter(user -> user.getPassword().equals(password))
+                .toList();
+
+        if (matchedUsers.size() != 1) {
+            throw new InvalidLoginException(
+                    "로그인 정보가 올바르지 않습니다.");
         }
 
-        return user;
+        return matchedUsers.get(0);
     }
-
 
     // 부원 목록 조회
 }
